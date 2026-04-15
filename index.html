@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamsa | Premium Fashion App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            500: '#d4a373', // Elegant accent color (sand/camel)
+                            600: '#b88b5d',
+                            900: '#111111', // Deep dark
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Overlay transition */
+        .overlay-active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Drawer transition */
+        .drawer-active {
+            transform: translateX(0);
+        }
+
+        /* Animation for images */
+        .hero-zoom {
+            animation: zoomBg 20s infinite alternate linear;
+        }
+        @keyframes zoomBg {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* Toast Animation */
+        @keyframes slideInUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInUp 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-800 bg-gray-50 overflow-x-hidden relative">
+
+    <!-- OVERLAYS (Cart & Modals) -->
+    
+    <!-- 1. Background Overlay (Darkens screen) -->
+    <div id="page-overlay" class="fixed inset-0 bg-black/60 z-[60] opacity-0 invisible transition-all duration-300 backdrop-blur-sm cursor-pointer"></div>
+
+    <!-- 2. Cart Drawer Sidebar -->
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white z-[70] transform translate-x-full transition-transform duration-500 ease-in-out shadow-2xl flex flex-col">
+        <div class="px-6 py-6 border-b border-gray-100 flex justify-between items-center">
+            <h2 class="text-xl font-black uppercase tracking-widest text-brand-900">Your Bag</h2>
+            <button id="close-cart-btn" class="text-gray-400 hover:text-brand-900 focus:outline-none transition-colors">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto px-6 py-4 space-y-6">
+            <!-- Dummy Cart Item 1 -->
+            <div class="flex space-x-4">
+                <div class="w-24 h-32 bg-gray-100 overflow-hidden shrink-0">
+                    <img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-brand-900 font-bold leading-tight">Obsidian Chronograph</h3>
+                        <p class="text-gray-400 text-sm mt-1">One Size</p>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center border border-gray-200">
+                            <button class="px-3 py-1 text-gray-500 hover:bg-gray-100">-</button>
+                            <span class="px-3 py-1 text-sm font-semibold">1</span>
+                            <button class="px-3 py-1 text-gray-500 hover:bg-gray-100">+</button>
+                        </div>
+                        <p class="font-bold text-brand-900">$349.00</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dummy Cart Item 2 -->
+            <div class="flex space-x-4">
+                <div class="w-24 h-32 bg-gray-100 overflow-hidden shrink-0">
+                    <img src="https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-brand-900 font-bold leading-tight">Leather Crossbody</h3>
+                        <p class="text-gray-400 text-sm mt-1">Black</p>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center border border-gray-200">
+                            <button class="px-3 py-1 text-gray-500 hover:bg-gray-100">-</button>
+                            <span class="px-3 py-1 text-sm font-semibold">1</span>
+                            <button class="px-3 py-1 text-gray-500 hover:bg-gray-100">+</button>
+                        </div>
+                        <p class="font-bold text-brand-900">$199.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-6 border-t border-gray-100 bg-gray-50">
+            <div class="flex justify-between mb-4 text-brand-900 font-bold">
+                <span class="uppercase tracking-widest text-sm text-gray-500">Subtotal</span>
+                <span class="text-xl">$548.00</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-6 text-center">Shipping & taxes calculated at checkout.</p>
+            <button class="w-full bg-brand-900 hover:bg-brand-500 text-white font-bold uppercase tracking-widest py-4 transition-colors">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Quick View Modal -->
+    <div id="quickview-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center p-4 sm:p-6 opacity-0 transition-opacity duration-300">
+        <!-- Close background layer -->
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-md close-quickview cursor-pointer"></div>
+        
+        <div class="relative bg-white w-full max-w-5xl max-h-[90vh] overflow-y-auto sm:overflow-hidden rounded-xl shadow-2xl flex flex-col sm:flex-row transform scale-95 transition-transform duration-300 z-10" id="quickview-content">
+            
+            <button class="absolute top-4 right-4 z-[90] w-10 h-10 bg-white/50 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-900 hover:bg-white transition-colors close-quickview shadow-sm border border-gray-200">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <!-- Image Side -->
+            <div class="w-full sm:w-1/2 bg-gray-100 h-[50vh] sm:h-[70vh]">
+                <img id="qv-img" src="" alt="Product" class="w-full h-full object-cover object-center">
+            </div>
+            
+            <!-- Details Side -->
+            <div class="w-full sm:w-1/2 p-8 md:p-12 flex flex-col justify-center bg-white">
+                <div class="mb-4">
+                    <span id="qv-cat" class="text-xs font-bold uppercase tracking-widest text-brand-500 mb-2 block">Category</span>
+                    <h2 id="qv-title" class="text-3xl md:text-4xl font-black text-brand-900 mb-2 leading-tight">Product Title</h2>
+                    <p id="qv-price" class="text-2xl font-semibold text-gray-900">$0.00</p>
+                </div>
+                
+                <p class="text-gray-500 mb-8 font-light leading-relaxed">
+                    Elevate your everyday presence with this masterfully crafted piece. Designed with precision using high-grade materials, offering uncompromising durability and timeless aesthetic appeal.
+                </p>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-sm font-bold uppercase tracking-widest text-gray-900 mb-3 block">Color</h4>
+                        <div class="flex space-x-3">
+                            <span class="w-8 h-8 rounded-full bg-black border border-gray-300 cursor-pointer ring-2 ring-offset-2 ring-transparent hover:ring-gray-300 transition-all"></span>
+                            <span class="w-8 h-8 rounded-full bg-amber-800 border border-gray-300 cursor-pointer ring-2 ring-offset-2 ring-transparent hover:ring-gray-300 transition-all"></span>
+                            <span class="w-8 h-8 rounded-full bg-gray-300 border border-gray-300 cursor-pointer ring-2 ring-offset-2 ring-transparent hover:ring-gray-300 transition-all"></span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full bg-brand-900 hover:bg-brand-500 text-white font-bold uppercase tracking-widest py-4 transition-colors add-to-cart-action">
+                        Add to Cart
+                    </button>
+                    
+                    <div class="flex text-sm text-gray-500 space-x-8 justify-center pt-4 border-t border-gray-100">
+                        <span class="flex items-center"><i class="fa-solid fa-truck-fast mr-2"></i> Free Shipping</span>
+                        <span class="flex items-center"><i class="fa-solid fa-shield mr-2"></i> 2-Year Warranty</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col space-y-3"></div>
+
+    <!-- END OVERLAYS -->
+
+
+    <!-- HEADER -->
+    <header class="fixed w-full top-0 z-40 glass-header transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="#" class="text-3xl font-black uppercase tracking-tighter text-brand-900">
+                        Hamsa<span class="text-brand-500">.</span>
+                    </a>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-10">
+                    <a href="#" class="text-sm font-bold text-gray-900 hover:text-brand-500 uppercase tracking-[0.15em] transition-colors">Home</a>
+                    <a href="#shop" class="text-sm font-bold text-gray-500 hover:text-brand-500 uppercase tracking-[0.15em] transition-colors">Shop</a>
+                    <a href="#categories" class="text-sm font-bold text-gray-500 hover:text-brand-500 uppercase tracking-[0.15em] transition-colors">Categories</a>
+                    <a href="#about" class="text-sm font-bold text-gray-500 hover:text-brand-500 uppercase tracking-[0.15em] transition-colors">About</a>
+                </nav>
+
+                <!-- Icons (Cart/User) -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-gray-500 hover:text-brand-500 transition-colors"><i class="fa-regular fa-user text-xl"></i></a>
+                    <button id="cart-btn" class="text-gray-500 hover:text-brand-500 transition-colors relative focus:outline-none">
+                        <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-brand-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold shadow-sm">2</span>
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center space-x-5">
+                    <button id="mobile-cart-btn" class="text-gray-500 hover:text-brand-900 relative focus:outline-none">
+                        <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-brand-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold">2</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-gray-500 hover:text-brand-900 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full left-0 z-30 shadow-xl overflow-hidden transition-all duration-300">
+            <div class="px-6 py-6 space-y-6">
+                <a href="#" class="block text-base font-bold text-gray-900 hover:text-brand-500 uppercase tracking-widest border-b border-gray-50 pb-2">Home</a>
+                <a href="#shop" class="block text-base font-bold text-gray-500 hover:text-brand-500 uppercase tracking-widest border-b border-gray-50 pb-2">Shop</a>
+                <a href="#categories" class="block text-base font-bold text-gray-500 hover:text-brand-500 uppercase tracking-widest border-b border-gray-50 pb-2">Categories</a>
+                <a href="#about" class="block text-base font-bold text-gray-500 hover:text-brand-500 uppercase tracking-widest border-b border-gray-50 pb-2">About</a>
+                <a href="#contact" class="block text-base font-bold text-gray-500 hover:text-brand-500 uppercase tracking-widest border-b border-gray-50 pb-2">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO SECTION -->
+        <section class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden bg-brand-900">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=2000" alt="Fashion background" class="w-full h-full object-cover hero-zoom opacity-80">
+                <div class="absolute inset-0 bg-gradient-to-r from-brand-900/95 via-brand-900/70 to-transparent"></div>
+            </div>
+
+            <div class="relative z-10 text-center md:text-left px-4 max-w-7xl mx-auto w-full md:mt-20">
+                <div class="max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-brand-500/10 text-brand-500 border border-brand-500/20 font-bold tracking-[0.3em] uppercase text-xs mb-6 rounded-full">Spring / Summer 2026</span>
+                    <h1 class="text-5xl md:text-7xl lg:text-8xl font-black text-white leading-tight tracking-tighter mb-6">
+                        Define <br/> <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 via-yellow-200 to-white italic font-normal">Excellence.</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-300 font-light mb-10 max-w-lg leading-relaxed">
+                        Curated essentials for individuals who compromise on nothing. Experience the intersection of minimal form and absolute function.
+                    </p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 justify-center md:justify-start">
+                        <a href="#shop" class="inline-block bg-brand-500 hover:bg-brand-600 text-white font-bold uppercase tracking-widest py-4 px-10 transition-all duration-300 shadow-xl hover:shadow-brand-500/30">
+                            Discover Collection
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [NEW] FEATURES SECTION -->
+        <section class="py-12 bg-white border-b border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-gray-100">
+                    <div class="p-6">
+                        <i class="fa-solid fa-plane-departure text-3xl text-brand-500 mb-4"></i>
+                        <h3 class="text-sm font-bold uppercase tracking-widest text-brand-900 mb-2">Global Shipping</h3>
+                        <p class="text-gray-500 text-sm font-light">Complimentary secure delivery on orders experiencing $200+.</p>
+                    </div>
+                    <div class="p-6">
+                        <i class="fa-solid fa-gem text-3xl text-brand-500 mb-4"></i>
+                        <h3 class="text-sm font-bold uppercase tracking-widest text-brand-900 mb-2">Unmatched Quality</h3>
+                        <p class="text-gray-500 text-sm font-light">Materials sourced individually from premium artisans worldwide.</p>
+                    </div>
+                    <div class="p-6">
+                        <i class="fa-solid fa-headset text-3xl text-brand-500 mb-4"></i>
+                        <h3 class="text-sm font-bold uppercase tracking-widest text-brand-900 mb-2">24/7 Concierge</h3>
+                        <p class="text-gray-500 text-sm font-light">Private stylistic guidance available at any hour globally.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIES SECTION -->
+        <section id="categories" class="py-24 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-end mb-12">
+                    <div>
+                        <span class="text-brand-500 font-bold tracking-[0.2em] uppercase text-xs mb-2 block">Departments</span>
+                        <h2 class="text-4xl font-black uppercase tracking-tight text-brand-900">Shop by Category</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                    <!-- Category 1 -->
+                    <a href="#" class="group relative h-[450px] overflow-hidden bg-brand-900 rounded-lg block">
+                        <img src="https://images.unsplash.com/photo-1549439602-43ebca2327af?auto=format&fit=crop&q=80&w=800" alt="Accessories" class="w-full h-full object-cover opacity-70 group-hover:scale-105 group-hover:opacity-90 transition-all duration-[800ms] ease-out">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10"></div>
+                        <div class="absolute bottom-8 left-8">
+                            <h3 class="text-white text-3xl font-bold uppercase tracking-widest mb-2 group-hover:-translate-y-2 transition-transform duration-500">Watches</h3>
+                            <p class="text-brand-500 text-sm font-semibold uppercase tracking-wider opacity-0 group-hover:opacity-100 group-hover:-translate-y-2 transition-all duration-500 delay-100">Explore Collection <i class="fa-solid fa-arrow-right ml-1"></i></p>
+                        </div>
+                    </a>
+                    <!-- Category 2 -->
+                    <a href="#" class="group relative h-[450px] overflow-hidden bg-brand-900 rounded-lg block">
+                        <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&q=80&w=800" alt="Fragrance" class="w-full h-full object-cover opacity-70 group-hover:scale-105 group-hover:opacity-90 transition-all duration-[800ms] ease-out">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10"></div>
+                        <div class="absolute bottom-8 left-8">
+                            <h3 class="text-white text-3xl font-bold uppercase tracking-widest mb-2 group-hover:-translate-y-2 transition-transform duration-500">Fragrance</h3>
+                            <p class="text-brand-500 text-sm font-semibold uppercase tracking-wider opacity-0 group-hover:opacity-100 group-hover:-translate-y-2 transition-all duration-500 delay-100">Explore Collection <i class="fa-solid fa-arrow-right ml-1"></i></p>
+                        </div>
+                    </a>
+                    <!-- Category 3 -->
+                    <a href="#" class="group relative h-[450px] overflow-hidden bg-brand-900 rounded-lg block">
+                        <img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&q=80&w=800" alt="Bags" class="w-full h-full object-cover opacity-70 group-hover:scale-105 group-hover:opacity-90 transition-all duration-[800ms] ease-out">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10"></div>
+                        <div class="absolute bottom-8 left-8">
+                            <h3 class="text-white text-3xl font-bold uppercase tracking-widest mb-2 group-hover:-translate-y-2 transition-transform duration-500">Bags</h3>
+                            <p class="text-brand-500 text-sm font-semibold uppercase tracking-wider opacity-0 group-hover:opacity-100 group-hover:-translate-y-2 transition-all duration-500 delay-100">Explore Collection <i class="fa-solid fa-arrow-right ml-1"></i></p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCT SECTION -->
+        <section id="shop" class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                    <div>
+                        <span class="text-brand-500 font-bold tracking-[0.2em] uppercase text-xs mb-2 block">Our Selection</span>
+                        <h2 class="text-4xl font-black uppercase tracking-tight text-brand-900 mb-2">Featured Pieces</h2>
+                    </div>
+                    <a href="#" class="hidden md:inline-block text-brand-900 font-bold uppercase tracking-wider text-sm border-b-2 border-brand-500 pb-1 hover:text-brand-500 transition-colors">View All Archive</a>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    
+                    <!-- Product Card 1 -->
+                    <div class="group relative">
+                        <div class="relative bg-gray-100 aspect-[3/4] overflow-hidden mb-5">
+                            <img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&q=80&w=600" alt="Watch" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-[600ms]">
+                            
+                            <!-- Badges -->
+                            <div class="absolute top-3 left-3 bg-brand-900 text-white text-[10px] font-bold px-3 py-1 uppercase tracking-wider z-10 shadow-lg">New Arrival</div>
+                            
+                            <!-- Quick View btn -->
+                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                                <button class="quickview-btn bg-white/90 backdrop-blur-sm text-brand-900 font-bold px-6 py-3 uppercase tracking-widest text-xs rounded-full translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-xl pointer-events-auto hover:bg-brand-900 hover:text-white" data-title="Obsidian Chronograph" data-price="$349.00" data-cat="Watches" data-img="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&q=80&w=1200">
+                                    Quick View
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Watches</p>
+                                <h3 class="text-lg font-bold text-gray-900 leading-tight mb-2"><a href="#">Obsidian Chronograph</a></h3>
+                                <p class="text-brand-500 font-semibold">$349.00</p>
+                            </div>
+                        </div>
+                        <button class="add-to-cart-action mt-4 w-full border border-gray-300 py-2.5 text-sm font-bold uppercase tracking-widest text-brand-900 hover:bg-brand-900 hover:text-white transition-colors duration-300">
+                            Add to Bag
+                        </button>
+                    </div>
+
+                    <!-- Product Card 2 -->
+                    <div class="group relative">
+                        <div class="relative bg-gray-100 aspect-[3/4] overflow-hidden mb-5">
+                            <img src="https://images.unsplash.com/photo-1605100804763-247f66120585?auto=format&fit=crop&q=80&w=600" alt="Ring" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-[600ms]">
+                            
+                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                                <button class="quickview-btn bg-white/90 backdrop-blur-sm text-brand-900 font-bold px-6 py-3 uppercase tracking-widest text-xs rounded-full translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-xl pointer-events-auto hover:bg-brand-900 hover:text-white" data-title="Aura Minimalist Ring" data-price="$129.00" data-cat="Jewelry" data-img="https://images.unsplash.com/photo-1605100804763-247f66120585?auto=format&fit=crop&q=80&w=1200">
+                                    Quick View
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Jewelry</p>
+                                <h3 class="text-lg font-bold text-gray-900 leading-tight mb-2"><a href="#">Aura Minimalist Ring</a></h3>
+                                <p class="text-brand-500 font-semibold">$129.00</p>
+                            </div>
+                        </div>
+                        <button class="add-to-cart-action mt-4 w-full border border-gray-300 py-2.5 text-sm font-bold uppercase tracking-widest text-brand-900 hover:bg-brand-900 hover:text-white transition-colors duration-300">
+                            Add to Bag
+                        </button>
+                    </div>
+
+                    <!-- Product Card 3 -->
+                    <div class="group relative">
+                        <div class="relative bg-gray-100 aspect-[3/4] overflow-hidden mb-5">
+                            <img src="https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&q=80&w=600" alt="Bag" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-[600ms]">
+                            
+                            <div class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-3 py-1 uppercase tracking-wider z-10 shadow-lg">-20%</div>
+
+                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                                <button class="quickview-btn bg-white/90 backdrop-blur-sm text-brand-900 font-bold px-6 py-3 uppercase tracking-widest text-xs rounded-full translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-xl pointer-events-auto hover:bg-brand-900 hover:text-white" data-title="Leather Crossbody" data-price="$199.00" data-cat="Bags" data-img="https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&q=80&w=1200">
+                                    Quick View
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Bags</p>
+                                <h3 class="text-lg font-bold text-gray-900 leading-tight mb-2"><a href="#">Leather Crossbody</a></h3>
+                                <div class="flex items-center space-x-2">
+                                    <p class="text-brand-500 font-semibold">$199.00</p>
+                                    <p class="text-xs text-gray-400 line-through">$249.00</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="add-to-cart-action mt-4 w-full border border-gray-300 py-2.5 text-sm font-bold uppercase tracking-widest text-brand-900 hover:bg-brand-900 hover:text-white transition-colors duration-300">
+                            Add to Bag
+                        </button>
+                    </div>
+
+                    <!-- Product Card 4 -->
+                    <div class="group relative">
+                        <div class="relative bg-gray-100 aspect-[3/4] overflow-hidden mb-5">
+                            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&q=80&w=600" alt="Sunglasses" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-[600ms]">
+                            
+                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                                <button class="quickview-btn bg-white/90 backdrop-blur-sm text-brand-900 font-bold px-6 py-3 uppercase tracking-widest text-xs rounded-full translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-xl pointer-events-auto hover:bg-brand-900 hover:text-white" data-title="Lumina Aviators" data-price="$150.00" data-cat="Eyewear" data-img="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&q=80&w=1200">
+                                    Quick View
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Eyewear</p>
+                                <h3 class="text-lg font-bold text-gray-900 leading-tight mb-2"><a href="#">Lumina Aviators</a></h3>
+                                <p class="text-brand-500 font-semibold">$150.00</p>
+                            </div>
+                        </div>
+                        <button class="add-to-cart-action mt-4 w-full border border-gray-300 py-2.5 text-sm font-bold uppercase tracking-widest text-brand-900 hover:bg-brand-900 hover:text-white transition-colors duration-300">
+                            Add to Bag
+                        </button>
+                    </div>
+
+                </div>
+                
+                <div class="mt-12 text-center md:hidden">
+                    <a href="#" class="inline-block bg-brand-900 text-white px-8 py-4 uppercase tracking-widest text-sm font-bold w-full">View All Products</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROMOTIONAL SECTION -->
+        <section class="py-24 bg-brand-900 text-white relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-0"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <span class="text-brand-500 font-bold tracking-[0.3em] uppercase text-sm mb-4 block">Exclusive Offer</span>
+                        <h2 class="text-4xl md:text-5xl font-black mb-6 leading-tight">Elevate Your Arsenal With The Black Collection.</h2>
+                        <p class="text-gray-400 text-lg mb-8 font-light">Experience the exact blend of modern aesthetics and dark minimalism. Use code <span class="text-white font-bold bg-white/10 px-2 py-1 rounded tracking-widest">HAMSA20</span> at checkout.</p>
+                        <a href="#" class="inline-block bg-brand-500 text-white hover:bg-white hover:text-brand-900 font-bold uppercase tracking-widest py-4 px-10 transition-colors duration-300 shadow-xl">
+                            Unlock Collection
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- Absolute floating image -->
+            <div class="absolute bottom-0 right-0 w-1/2 h-full hidden lg:block z-0">
+                 <img src="https://images.unsplash.com/photo-1617391654484-dfb75e11f7c7?auto=format&fit=crop&q=80&w=1000" alt="Special Collection" class="w-full h-full object-cover object-left mask-image-linear-to-l">
+                 <div class="absolute inset-0 bg-gradient-to-r from-brand-900 to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- [NEW] TESTIMONIALS SECTION -->
+        <section class="py-24 bg-gray-50 border-t border-b border-gray-200 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h2 class="text-3xl font-black uppercase tracking-tight text-brand-900 mb-16">The Verdict</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Review 1 -->
+                    <div class="bg-white p-8 shadow-sm">
+                        <div class="flex justify-center text-amber-500 mb-4 text-sm space-x-1">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-gray-600 italic mb-6 leading-relaxed">"The quality of the leather is exceptional. I've bought bags triple the price that don't match the craftsmanship of Hamsa. Simply breathtaking."</p>
+                        <h4 class="font-bold text-brand-900 uppercase tracking-widest text-xs">— Elena R.</h4>
+                    </div>
+                    <!-- Review 2 -->
+                    <div class="bg-white p-8 shadow-md transform md:-translate-y-4 border-t-2 border-brand-500">
+                        <div class="flex justify-center text-amber-500 mb-4 text-sm space-x-1">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-gray-600 italic mb-6 leading-relaxed text-lg font-light">"An absolute masterclass in minimalist design. Every detail feels thoughtful. This is luxury defined without the loud logos."</p>
+                        <h4 class="font-bold text-brand-900 uppercase tracking-widest text-xs">— Marcus T.</h4>
+                    </div>
+                    <!-- Review 3 -->
+                    <div class="bg-white p-8 shadow-sm">
+                        <div class="flex justify-center text-amber-500 mb-4 text-sm space-x-1">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                        </div>
+                        <p class="text-gray-600 italic mb-6 leading-relaxed">"My obsidian chronograph arrived perfectly packaged. It carries a beautiful weight to it. Phenomenal service from start to finish."</p>
+                        <h4 class="font-bold text-brand-900 uppercase tracking-widest text-xs">— David L.</h4>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter Section -->
+        <section class="py-24 bg-white">
+            <div class="max-w-3xl mx-auto px-4 text-center">
+                <i class="fa-regular fa-envelope text-4xl text-brand-500 mb-6 block"></i>
+                <h2 class="text-3xl font-black text-brand-900 mb-4 tracking-tighter">Become an Insider.</h2>
+                <p class="text-gray-500 mb-10 max-w-lg mx-auto font-light">Subscribe to the Hamsa journal to receive exclusive runway updates, early access privileges, and editorial features.</p>
+                <form id="newsletter-form" class="flex flex-col sm:flex-row max-w-xl mx-auto border border-gray-300 p-1">
+                    <input type="email" placeholder="Enter your email address" class="flex-1 bg-transparent px-6 py-4 focus:outline-none placeholder-gray-400 font-light" required>
+                    <button type="submit" class="bg-brand-900 hover:bg-brand-600 text-white font-bold uppercase tracking-widest px-10 py-4 transition-colors duration-300">
+                        Subscribe
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="about" class="bg-gray-100 pt-20 pb-10 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 mb-16">
+                <!-- Brand Info -->
+                <div class="lg:col-span-4">
+                    <a href="#" class="text-3xl font-black uppercase tracking-tighter text-brand-900 mb-6 inline-block">
+                        Hamsa<span class="text-brand-500">.</span>
+                    </a>
+                    <p class="text-gray-500 text-sm leading-relaxed mb-6 max-w-xs font-light">
+                        Hamsa is a premium lifestyle brand dedicated to crafting high-quality, modern essentials for the refined individual. Based globally, designed universally.
+                    </p>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-10 h-10 bg-white shadow-sm rounded-full flex items-center justify-center text-brand-900 hover:bg-brand-500 hover:text-white transition-all duration-300">
+                            <i class="fa-brands fa-instagram text-sm"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white shadow-sm rounded-full flex items-center justify-center text-brand-900 hover:bg-brand-500 hover:text-white transition-all duration-300">
+                            <i class="fa-brands fa-twitter text-sm"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white shadow-sm rounded-full flex items-center justify-center text-brand-900 hover:bg-brand-500 hover:text-white transition-all duration-300">
+                            <i class="fa-brands fa-pinterest-p text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="lg:col-span-2 lg:col-start-6">
+                    <h4 class="text-brand-900 font-bold uppercase tracking-widest text-xs mb-6">Explore</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">New Arrivals</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">Best Sellers</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">Collections</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">Journal</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer Care -->
+                <div class="lg:col-span-2">
+                    <h4 class="text-brand-900 font-bold uppercase tracking-widest text-xs mb-6">Support</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">Shipping & Returns</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">Track Order</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 text-sm font-light transition-colors block">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Details -->
+                <div class="lg:col-span-3">
+                    <h4 class="text-brand-900 font-bold uppercase tracking-widest text-xs mb-6">Contact Studio</h4>
+                    <ul class="space-y-6 text-sm text-gray-500 font-light">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-location-dot mt-1 w-6 text-brand-500"></i>
+                            <span class="leading-relaxed">123 Elegance Avenue,<br>Atelier District, NY 10001</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-envelope w-6 text-brand-500"></i>
+                            <a href="mailto:concierge@hamsa.com" class="hover:text-brand-500 transition-colors">concierge@hamsa.com</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-300 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                <p class="text-xs text-gray-500 tracking-widest uppercase">
+                    &copy; 2026 Hamsa Worldwide.
+                </p>
+                <div class="flex space-x-6 text-xs text-gray-400 tracking-widest uppercase">
+                    <a href="#" class="hover:text-brand-900 transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-brand-900 transition-colors">Terms</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVITY SCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Elements
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const cartBtn = document.getElementById('cart-btn');
+            const cartBtnMobile = document.getElementById('mobile-cart-btn');
+            const cartDrawer = document.getElementById('cart-drawer');
+            const closeCartBtn = document.getElementById('close-cart-btn');
+            const pageOverlay = document.getElementById('page-overlay');
+            const quickviewModal = document.getElementById('quickview-modal');
+            const quickviewBtns = document.querySelectorAll('.quickview-btn');
+            const addToCartBtns = document.querySelectorAll('.add-to-cart-action');
+            const newsletterForm = document.getElementById('newsletter-form');
+            const toastContainer = document.getElementById('toast-container');
+
+            // 1. Mobile Top Menu
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // 2. Cart Drawer Logic
+            function openCart() {
+                cartDrawer.classList.add('drawer-active');
+                pageOverlay.classList.add('overlay-active');
+                document.body.style.overflow = 'hidden'; // prevent bg scroll
+            }
+            function closeCart() {
+                cartDrawer.classList.remove('drawer-active');
+                if(quickviewModal.classList.contains('hidden')) {
+                    pageOverlay.classList.remove('overlay-active');
+                    document.body.style.overflow = '';
+                }
+            }
+
+            cartBtn.addEventListener('click', openCart);
+            cartBtnMobile.addEventListener('click', openCart);
+            closeCartBtn.addEventListener('click', closeCart);
+            
+            // 3. Quick View Modal Logic
+            quickviewBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    // populate data
+                    document.getElementById('qv-title').innerText = btn.dataset.title;
+                    document.getElementById('qv-price').innerText = btn.dataset.price;
+                    document.getElementById('qv-cat').innerText = btn.dataset.cat;
+                    document.getElementById('qv-img').src = btn.dataset.img;
+
+                    // show block first, then transition opacity
+                    quickviewModal.classList.remove('hidden');
+                    // small delay to allow display:block to apply before opacity transition
+                    setTimeout(() => {
+                        quickviewModal.classList.remove('opacity-0');
+                        document.getElementById('quickview-content').classList.remove('scale-95');
+                        document.getElementById('quickview-content').classList.add('scale-100');
+                    }, 10);
+                    
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            function closeQuickview() {
+                quickviewModal.classList.add('opacity-0');
+                document.getElementById('quickview-content').classList.remove('scale-100');
+                document.getElementById('quickview-content').classList.add('scale-95');
+                
+                setTimeout(() => {
+                    quickviewModal.classList.add('hidden');
+                    if(!cartDrawer.classList.contains('drawer-active')) {
+                        document.body.style.overflow = '';
+                    }
+                }, 300); // match transition duration
+            }
+
+            document.querySelectorAll('.close-quickview').forEach(btn => {
+                btn.addEventListener('click', closeQuickview);
+            });
+
+            // Close overlays when clicking outside
+            pageOverlay.addEventListener('click', closeCart);
+
+            // Escape key handler
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeCart();
+                    closeQuickview();
+                }
+            });
+
+            // 4. Toast Notifications
+            function showToast(message, iconClass = 'fa-solid fa-check') {
+                const toast = document.createElement('div');
+                toast.className = 'bg-brand-900 text-white px-6 py-4 rounded shadow-2xl flex items-center space-x-3 toast-enter';
+                toast.innerHTML = `
+                    <div class="bg-white/20 rounded-full w-8 h-8 flex items-center justify-center shrink-0">
+                        <i class="${iconClass} text-sm"></i>
+                    </div>
+                    <p class="font-medium text-sm tracking-wide">${message}</p>
+                `;
+                
+                toastContainer.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(100%)';
+                    toast.style.transition = 'all 0.3s ease-in';
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 300);
+                }, 3000);
+            }
+
+            // Bind Add To Cart buttons
+            addToCartBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showToast('Item successfully added to bag');
+                    // update cart count manually for demo
+                    const badges = document.querySelectorAll('#cart-btn span, #mobile-cart-btn span');
+                    badges.forEach(b => {
+                        b.innerText = parseInt(b.innerText) + 1;
+                        b.classList.add('scale-125', 'bg-red-500');
+                        setTimeout(() => b.classList.remove('scale-125', 'bg-red-500'), 200);
+                    });
+                });
+            });
+
+            // Bind Newsletter
+            if(newsletterForm) {
+                newsletterForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    showToast('Welcome to the club!', 'fa-solid fa-envelope-open-text');
+                    newsletterForm.reset();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
